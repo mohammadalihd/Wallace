@@ -47,7 +47,6 @@
       border-radius: 50px;
       margin-top: 15px;
       transition: all 0.2s ease;
-      cursor: pointer;
     }
     .download-btn:hover {
       background: #00cc7a;
@@ -86,10 +85,10 @@
       interaction-prompt="auto">
     </model-viewer>
 
-    <!-- دکمه دانلود VRM با شناسه جدید -->
-    <a href="https://arweave.net/cgMldxsOxEqezNHYpLqFD6Y8PaVwnw1mX1B28VesIJQ" 
-       download="Wallace.vrm" 
-       id="download-btn"
+    <!-- دکمه دانلود VRM با هدایت به ArDrive -->
+    <a href="https://app.ardrive.io/#/file/8bb8f074-f16e-4c54-8d67-9d3a4d0c6c68/view" 
+       target="_blank" 
+       rel="noopener noreferrer"
        class="download-btn">
       Download VRM File
     </a>
@@ -106,8 +105,8 @@
     </div>
   </div>
 
+  <!-- اسکریپت پخش خودکار انیمیشن -->
   <script>
-    // اسکریپت پخش خودکار انیمیشن
     const modelViewer = document.getElementById('model');
 
     modelViewer.addEventListener('load', () => {
@@ -115,50 +114,6 @@
       if (animations && animations.length > 0) {
         modelViewer.animationName = animations[0]; // اولین انیمیشن رو انتخاب می‌کنه
         modelViewer.play();                        // انیمیشن رو پخش می‌کنه
-      }
-    });
-
-    // اسکریپت مدیریت دانلود برای تصحیح فرمت و نام فایل از دامنه خارجی
-    const downloadBtn = document.getElementById('download-btn');
-
-    downloadBtn.addEventListener('click', async (e) => {
-      e.preventDefault(); // جلوگیری از رفتار پیش‌فرض مرورگر
-
-      const originalText = downloadBtn.textContent;
-      downloadBtn.textContent = 'Downloading...';
-      downloadBtn.style.pointerEvents = 'none'; // غیرفعال کردن کلیک مجدد هنگام دانلود
-      downloadBtn.style.opacity = '0.7';
-
-      const fileUrl = downloadBtn.getAttribute('href');
-      const fileName = downloadBtn.getAttribute('download') || 'Wallace.vrm';
-
-      try {
-        // دریافت فایل در پس‌زمینه
-        const response = await fetch(fileUrl);
-        if (!response.ok) throw new Error('Network response was not ok');
-
-        const blob = await response.blob();
-        const blobUrl = window.URL.createObjectURL(blob);
-
-        // ساخت لینک فرضی و شبیه‌سازی کلیک برای اعمال پسوند صحیح
-        const tempLink = document.createElement('a');
-        tempLink.href = blobUrl;
-        tempLink.download = fileName;
-        document.body.appendChild(tempLink);
-        tempLink.click();
-
-        // آزادسازی حافظه موقت
-        document.body.removeChild(tempLink);
-        window.URL.revokeObjectURL(blobUrl);
-      } catch (error) {
-        console.error('مشکلی در دانلود مستقیم رخ داد، باز کردن فایل در تب جدید:', error);
-        // در صورت بروز خطا به عنوان راه حل جایگزین، فایل را در تب جدید باز می‌کند
-        window.open(fileUrl, '_blank');
-      } finally {
-        // بازگرداندن دکمه به حالت اولیه
-        downloadBtn.textContent = originalText;
-        downloadBtn.style.pointerEvents = 'auto';
-        downloadBtn.style.opacity = '1';
       }
     });
   </script>
