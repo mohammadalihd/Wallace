@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wallace</title>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #0f0f0f;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .container {
+      width: 100%;
+      max-width: 850px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 28px;
+    }
+    model-viewer {
+      width: 100%;
+      max-width: 800px;
+      height: 65vh;
+      max-height: 580px;
+      background: #1a1a1a;
+      border-radius: 16px;
+      margin: 25px 0;
+    }
+    .download-btn {
+      display: inline-block;
+      padding: 18px 55px;
+      font-size: 19px;
+      font-weight: bold;
+      background: #00ff9d;
+      color: black;
+      text-decoration: none;
+      border-radius: 50px;
+      margin-top: 15px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .download-btn:hover {
+      background: #00cc7a;
+      transform: scale(1.02);
+    }
+    .logo {
+      margin-top: 40px;
+      opacity: 0.85;
+    }
+    .logo img {
+      height: 28px;
+      width: auto;
+    }
+    .info {
+      margin-top: 15px;
+      font-size: 14px;
+      opacity: 0.75;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Wallace</h1>
+    <p style="margin: 0; opacity: 0.85;">3D Avatar • GLB + VRM</p>
+
+    <!-- مدل سه‌بعدی -->
+    <model-viewer 
+      id="model"
+      src="https://arweave.net/L_tVnAUaMcACQ_VCz16pvVhqDpktnPnnqj5OZfGJ6L8"
+      poster="https://arweave.net/fD750uCVuE4ZcT-1RGN5HC7vKoqKabyaHW4uVi2oy68"
+      alt="Wallace 3D Model"
+      shadow-intensity="1"
+      camera-controls
+      interaction-prompt="auto">
+    </model-viewer>
+
+    <!-- دکمه دانلود VRM با شناسه جدید -->
+    <a href="https://arweave.net/cgMldxsOxEqezNHYpLqFD6Y8PaVwnw1mX1B28VesIJQ" 
+       download="Wallace.vrm" 
+       id="download-btn"
+       class="download-btn">
+      Download VRM File
+    </a>
+
+    <div class="info">
+      VRM file ready for Open metaverse platforms<br>
+      we fight for an open metaverse<br>
+      6529REMEME
+    </div>
+
+    <!-- لوگو کوچک -->
+    <div class="logo">
+      <img src="https://sgtpepe.world/assets/sgtpepelogo-menu.svg" alt="Logo">
+    </div>
+  </div>
+
+  <script>
+    // اسکریپت پخش خودکار انیمیشن
+    const modelViewer = document.getElementById('model');
+
+    modelViewer.addEventListener('load', () => {
+      const animations = modelViewer.availableAnimations;
+      if (animations && animations.length > 0) {
+        modelViewer.animationName = animations[0]; // اولین انیمیشن رو انتخاب می‌کنه
+        modelViewer.play();                        // انیمیشن رو پخش می‌کنه
+      }
+    });
+
+    // اسکریپت مدیریت دانلود برای تصحیح فرمت و نام فایل از دامنه خارجی
+    const downloadBtn = document.getElementById('download-btn');
+
+    downloadBtn.addEventListener('click', async (e) => {
+      e.preventDefault(); // جلوگیری از رفتار پیش‌فرض مرورگر
+
+      const originalText = downloadBtn.textContent;
+      downloadBtn.textContent = 'Downloading...';
+      downloadBtn.style.pointerEvents = 'none'; // غیرفعال کردن کلیک مجدد هنگام دانلود
+      downloadBtn.style.opacity = '0.7';
+
+      const fileUrl = downloadBtn.getAttribute('href');
+      const fileName = downloadBtn.getAttribute('download') || 'Wallace.vrm';
+
+      try {
+        // دریافت فایل در پس‌زمینه
+        const response = await fetch(fileUrl);
+        if (!response.ok) throw new Error('Network response was not ok');
+
+        const blob = await response.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+
+        // ساخت لینک فرضی و شبیه‌سازی کلیک برای اعمال پسوند صحیح
+        const tempLink = document.createElement('a');
+        tempLink.href = blobUrl;
+        tempLink.download = fileName;
+        document.body.appendChild(tempLink);
+        tempLink.click();
+
+        // آزادسازی حافظه موقت
+        document.body.removeChild(tempLink);
+        window.URL.revokeObjectURL(blobUrl);
+      } catch (error) {
+        console.error('مشکلی در دانلود مستقیم رخ داد، باز کردن فایل در تب جدید:', error);
+        // در صورت بروز خطا به عنوان راه حل جایگزین، فایل را در تب جدید باز می‌کند
+        window.open(fileUrl, '_blank');
+      } finally {
+        // بازگرداندن دکمه به حالت اولیه
+        downloadBtn.textContent = originalText;
+        downloadBtn.style.pointerEvents = 'auto';
+        downloadBtn.style.opacity = '1';
+      }
+    });
+  </script>
+
+</body>
+</html>
